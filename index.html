@@ -748,6 +748,12 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){retu
 var BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 var BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 function tglID(ymd){ if(!ymd) return '-'; var p = ymd.split('-'); return (+p[2])+' '+BLN[+p[1]-1]+' '+p[0]; }
+function labelPeriode(R){
+  var t = (R && R.harianTgl) || []; if(!t.length) return '';
+  var aw = t[0], ak = t[t.length-1];
+  var kalender = aw.slice(8)==='01' && aw.slice(0,7)===ak.slice(0,7) && new Date(+ak.slice(0,4), +ak.slice(5,7), 0).getDate() === +ak.slice(8);
+  return kalender ? '' : '<div class="usage-t" style="margin:-2px 0 8px;text-align:center">Periode '+tglPendek(aw)+' – '+tglPendek(ak)+'</div>';
+}
 function tglPendek(ymd){ if(!ymd) return '-'; var p = ymd.split('-'); return (+p[2])+' '+BLN[+p[1]-1]; }
 function angka(s){ return Number(String(s||'').replace(/[^\d]/g,'')) || 0; }
 function formatInput(el){ var n = angka(el.value); el.value = n ? n.toLocaleString('id-ID') : ''; }
@@ -1052,6 +1058,7 @@ function vRingkasan(){
   if(pKeluar) chips.push('↗ '+ringkas(pKeluar)+' dipinjamkan');
   if(pMasuk) chips.push('↙ '+ringkas(pMasuk)+' kembali');
   var hero = '<section class="hero st c5 span2"><div class="mn"><button onclick="geserBulan(-1)" aria-label="Bulan sebelumnya">‹</button><b>'+esc(D.bulanLabel)+'</b><button onclick="geserBulan(1)" aria-label="Bulan berikutnya">›</button></div>'
+     + labelPeriode(R)
      + '<div class="lbl">Sisa uang</div><div class="big">'+roll('sisa', selisih)+'</div>'
      + '<div class="two"><div><div class="lbl"><span class="dot" style="background:#93c5fd"></span> Masuk</div><div class="v">'+roll('masuk', R.pemasukan)+'</div></div>'
      + '<div><div class="lbl"><span class="dot" style="background:#fdba74"></span> Keluar</div><div class="v">'+roll('keluar', R.pengeluaran)+'</div></div></div>'
@@ -1061,7 +1068,9 @@ function vRingkasan(){
 
   // tile (laptop)
   var hr = R.harian || [];
-  var batasHari = (D.tahun*100+D.bulan) === +D.hariIni.slice(0,4)*100 + +D.hariIni.slice(5,7) ? +D.hariIni.slice(8,10) : hr.length;
+  var hTgl = R.harianTgl || [];
+  var batasHari = hTgl.length ? (hTgl.indexOf(D.hariIni) >= 0 ? hTgl.indexOf(D.hariIni) + 1 : (D.hariIni < hTgl[0] ? 0 : hr.length))
+    : ((D.tahun*100+D.bulan) === +D.hariIni.slice(0,4)*100 + +D.hariIni.slice(5,7) ? +D.hariIni.slice(8,10) : hr.length);
   var rata = batasHari ? R.pengeluaran / batasHari : 0;
   var tagihan = tagihanCicilanBulanIni();
   var sisaAng = R.anggaran - R.pengeluaran;
@@ -1093,9 +1102,9 @@ function vRingkasan(){
     tipTitle: function(i){ return BULAN[tr[i].bulan-1]+' '+tr[i].tahun; },
     tipExtra: function(i){ return ['Selisih', rp(tr[i].pemasukan - tr[i].pengeluaran)]; }, height: window.innerWidth>=1024 ? 230 : 180, aria:'Pemasukan dan pengeluaran 6 bulan terakhir' };
   var hariIsi = hr.filter(function(v){ return v>0; }).length;
-  var cfgH = { id:'cHarian', kolomLabel:'Tanggal', labels: hr.map(function(_, i){ return String(i+1); }), xEvery: 5, skipNol:true,
+  var cfgH = { id:'cHarian', kolomLabel:'Tanggal', labels: hr.map(function(_, i){ return hTgl[i] ? String(+hTgl[i].slice(8,10)) : String(i+1); }), xEvery: 5, skipNol:true,
     series:[{name:'Pengeluaran', color:'var(--keluar)', values: hr}], ref: {value: rata, name:'Rata-rata'},
-    tipTitle: function(i){ return (i+1)+' '+BULAN[D.bulan-1]; }, height: window.innerWidth>=1024 ? 230 : 160, aria:'Pengeluaran harian' };
+    tipTitle: function(i){ return hTgl[i] ? tglPendek(hTgl[i]) : (i+1)+' '+BULAN[D.bulan-1]; }, height: window.innerWidth>=1024 ? 230 : 160, aria:'Pengeluaran harian' };
 
   // pengeluaran terbesar
   var terbesar = '';
@@ -1307,7 +1316,7 @@ function vAnggaran(){
   luar.forEach(function(k){ totR += k.realisasi; });
   var sisa = totA - totR, pakai = totA > 0 ? totR/totA : 0;
   var h = '<div class="dash">';
-  h += '<section class="hero st c5 span2" style="align-self:start;height:auto">'+mn+'<div class="lbl">Total anggaran</div><div class="big">'+roll('angTot', totA)+'</div>'
+  h += '<section class="hero st c5 span2" style="align-self:start;height:auto">'+mn+labelPeriode(R)+'<div class="lbl">Total anggaran</div><div class="big">'+roll('angTot', totA)+'</div>'
      + '<div class="two"><div><div class="lbl"><span class="dot" style="background:#fdba74"></span> Terpakai</div><div class="v">'+roll('angPakai', totR)+'</div></div>'
      + '<div><div class="lbl"><span class="dot" style="background:#bbf7d0"></span> '+(sisa<0?'Lebih':'Sisa')+'</div><div class="v">'+roll('angSisa', Math.abs(sisa))+'</div></div></div>'
      + (totA > 0 ? '<div class="usage"><i style="width:'+Math.min(pakai*100,100).toFixed(1)+'%"></i></div><div class="usage-t">'+Math.round(pakai*100)+'% terpakai</div>' : '<div class="usage-t">Belum ada anggaran untuk '+esc(D.bulanLabel)+'. Ketuk kategori untuk mengisi.</div>')
