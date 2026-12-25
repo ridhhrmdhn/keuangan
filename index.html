@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#edf0e8">
+<meta name="theme-color" content="#edf0e8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101511" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Keuangan">
+<meta name="robots" content="noindex, nofollow">
+<title>Keuangan Ridho</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="logo-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
@@ -439,6 +450,20 @@
   input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-bg)}
   .angrow.on{background:var(--lime-soft)}
 
+  /* ===================== Ganti mode terang/gelap (versi 20) ===================== */
+  header.top .aksi{display:flex;gap:8px;align-items:center}
+  .btntema[hidden]{display:none!important}
+  .btntema{position:relative;overflow:hidden}
+  .btntema svg{position:absolute;transition:transform .65s cubic-bezier(.65,0,.35,1),opacity .4s ease}
+  .btntema .ic-matahari{transform:rotate(-90deg) scale(.4);opacity:0}
+  html.tema-gelap .btntema .ic-bulan{transform:rotate(90deg) scale(.4);opacity:0}
+  html.tema-gelap .btntema .ic-matahari{transform:none;opacity:1}
+  @media (min-width:1024px){ header.top .iconbtn.btntema{display:grid} }
+  html.ganti-tema *{view-transition-name:none!important}
+  html.ganti-tema::view-transition-old(root){animation:none}
+  html.ganti-tema::view-transition-group(root){animation:none}
+  html.tema-halus,html.tema-halus *,html.tema-halus *:before,html.tema-halus *:after{transition:background-color .6s ease,color .6s ease,border-color .6s ease,box-shadow .6s ease,fill .6s ease,stroke .6s ease!important}
+
   /* posisi uang / rekening */
   .rek{display:flex;flex-direction:column;gap:10px}
   .rek-card{border-radius:18px;padding:16px}
@@ -513,34 +538,6 @@
   .sambung .btn{margin-top:10px}
   .sambung a.btn{display:block;text-decoration:none}
 </style>
-</head>
-<body>
-<div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-
-<aside class="side glass" aria-label="Menu">
-  <div class="brand"><div class="logo"><img class="logoimg" src="https://ridhhrmdhn.github.io/keuangan/logo-192.png" alt=""></div><div><b>Keuangan</b><small>Ridho</small></div></div>
-  <nav id="navSide"></nav>
-  <div class="foot">
-    <button onclick="muatUlang(this)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Muat ulang</button>
-    <a id="lnkSheet" href="#" target="_blank"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>Buka sheet</a>
-  </div>
-</aside>
-
-<div class="app">
-  <div class="wrap">
-    <header class="top">
-      <div><div class="hello" id="subjudul">Memuat…</div><h1 id="judul">Ringkasan</h1></div>
-      <button class="iconbtn glass" onclick="muatUlang(this)" aria-label="Muat ulang"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
-    </header>
-    <main id="isi"><div class="skel glass" style="height:230px"></div><div class="skel glass" style="height:150px"></div><div class="skel glass" style="height:150px"></div></main>
-  </div>
-</div>
-
-<nav class="bawah"><div class="in glass" id="navBawah"></div></nav>
-
-<div class="toast" id="toast" role="status"><span id="toastTeks"></span><button id="toastBtn" class="hide" onclick="urungkan()">Urungkan</button></div>
-<div class="loading hide" id="loading"><i></i></div>
-
 <script>
 /* Jembatan google.script.run -> API Apps Script (token per perangkat) */
 (function(){
@@ -748,7 +745,7 @@
   document.addEventListener('DOMContentLoaded', function(){
     // tombol gembok di header (HP) dan sidebar (laptop)
     var h = document.querySelector('header.top'), rb = h && h.querySelector('.iconbtn');
-    if(rb){ var w = document.createElement('div'); w.className = 'aksi'; rb.parentNode.insertBefore(w, rb); w.appendChild(rb);
+    if(rb){ var w = rb.parentNode; if(!w.classList.contains('aksi')){ w = document.createElement('div'); w.className = 'aksi'; rb.parentNode.insertBefore(w, rb); w.appendChild(rb); }
       var g = document.createElement('button'); g.className = 'btnkunci'; g.setAttribute('aria-label', 'Keamanan'); g.onclick = menuKeamanan;
       g.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
       w.insertBefore(g, rb); }
@@ -758,6 +755,71 @@
   });
 })();
 </script>
+<script>
+/* Mode terang/gelap: aturan @media (prefers-color-scheme: dark) dinyalakan/dimatikan sesuai pilihan. */
+(function(){
+  var KUNCI = 'keuangan_tema', ASLI = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function sistemGelap(){ return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
+  function pilihan(){ try { return localStorage.getItem(KUNCI); } catch(e){ return null; } }
+  function aktif(){ var p = pilihan(); return p === 'gelap' || p === 'terang' ? p : (sistemGelap() ? 'gelap' : 'terang'); }
+  function jalan(rules, gelap){
+    for(var i = 0; i < rules.length; i++){
+      var r = rules[i];
+      if(r.media && r.cssRules){
+        var a = ASLI ? ASLI.get(r) : r.__asli;
+        if(a == null){ a = r.media.mediaText; if(ASLI) ASLI.set(r, a); else r.__asli = a; }
+        if(/^\(prefers-color-scheme:\s*dark\)$/.test(a.trim())){ var t = gelap ? 'all' : 'not all'; if(r.media.mediaText !== t) r.media.mediaText = t; }
+        else if(/^\(prefers-color-scheme:\s*light\)$/.test(a.trim())){ var t2 = gelap ? 'not all' : 'all'; if(r.media.mediaText !== t2) r.media.mediaText = t2; }
+        jalan(r.cssRules, gelap);
+      }
+    }
+  }
+  window.pasangTema = function(t){
+    t = t || aktif(); var gelap = t === 'gelap';
+    for(var i = 0; i < document.styleSheets.length; i++){ try { jalan(document.styleSheets[i].cssRules, gelap); } catch(e){} }
+    var h = document.documentElement; h.classList.toggle('tema-gelap', gelap); h.style.colorScheme = gelap ? 'dark' : 'light';
+    var m = document.querySelectorAll('meta[name="theme-color"]');
+    for(var j = 0; j < m.length; j++){ m[j].removeAttribute('media'); m[j].setAttribute('content', gelap ? '#101511' : '#edf0e8'); }
+    return t;
+  };
+  window.temaAktif = aktif;
+  window.simpanTema = function(t){ try { localStorage.setItem(KUNCI, t); } catch(e){} };
+  pasangTema();
+  if(window.matchMedia){ var mq = matchMedia('(prefers-color-scheme: dark)'), ub = function(){ if(!pilihan()) pasangTema(); };
+    if(mq.addEventListener) mq.addEventListener('change', ub); else if(mq.addListener) mq.addListener(ub); }
+})();
+</script>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<aside class="side glass" aria-label="Menu">
+  <div class="brand"><div class="logo"><img class="logoimg" src="https://ridhhrmdhn.github.io/keuangan/logo-192.png" alt=""></div><div><b>Keuangan</b><small>Ridho</small></div></div>
+  <nav id="navSide"></nav>
+  <div class="foot">
+    <button onclick="muatUlang(this)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Muat ulang</button>
+    <a id="lnkSheet" href="#" target="_blank"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>Buka sheet</a>
+  </div>
+</aside>
+
+<div class="app">
+  <div class="wrap">
+    <header class="top">
+      <div><div class="hello" id="subjudul">Memuat…</div><h1 id="judul">Ringkasan</h1></div>
+      <div class="aksi">
+        <button class="iconbtn glass" onclick="muatUlang(this)" aria-label="Muat ulang"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+        <button class="iconbtn glass btntema" id="btnTema" onclick="gantiTema(this)" aria-label="Ganti mode terang/gelap" title="Ganti mode terang/gelap"><svg class="ic-bulan" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.6 6.6 0 0 0 10.7 10.7z"/></svg><svg class="ic-matahari" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button>
+      </div>
+    </header>
+    <main id="isi"><div class="skel glass" style="height:230px"></div><div class="skel glass" style="height:150px"></div><div class="skel glass" style="height:150px"></div></main>
+  </div>
+</div>
+
+<nav class="bawah"><div class="in glass" id="navBawah"></div></nav>
+
+<div class="toast" id="toast" role="status"><span id="toastTeks"></span><button id="toastBtn" class="hide" onclick="urungkan()">Urungkan</button></div>
+<div class="loading hide" id="loading"><i></i></div>
+
 <script>
 var D = null;
 var VIEW = 'ringkasan';
@@ -879,6 +941,31 @@ function pct(a, b){ return b > 0 ? Math.max(0, Math.min(a/b, 1)) * 100 : 0; }
 
 // ---------- transisi (shared element / morph / exit) ----------
 var VT_JALAN = null;
+// Ganti mode terang/gelap: lingkaran membesar dari tombol (±0,65 dtk); tanpa View Transitions → warna memudar 0,6 dtk.
+var TEMA_SIBUK = false;
+function gantiTema(btn){
+  if(TEMA_SIBUK) return;
+  var baru = temaAktif() === 'gelap' ? 'terang' : 'gelap';
+  simpanTema(baru);
+  var h = document.documentElement;
+  if(!document.startViewTransition || REDUCED || VT_JALAN){
+    h.classList.add('tema-halus'); pasangTema(baru);
+    setTimeout(function(){ h.classList.remove('tema-halus'); }, 650);
+    return;
+  }
+  var r = btn.getBoundingClientRect(), x = r.left + r.width/2, y = r.top + r.height/2;
+  var jari = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  var st = document.getElementById('temaAnim');
+  if(!st){ st = document.createElement('style'); st.id = 'temaAnim'; document.head.appendChild(st); }
+  st.textContent = 'html.ganti-tema::view-transition-new(root){animation:temaBuka .65s cubic-bezier(.65,0,.35,1) both}'
+    + '@keyframes temaBuka{from{clip-path:circle(0px at '+x+'px '+y+'px)}to{clip-path:circle('+Math.ceil(jari)+'px at '+x+'px '+y+'px)}}';
+  TEMA_SIBUK = true; h.classList.add('ganti-tema');
+  var selesai = function(){ h.classList.remove('ganti-tema'); TEMA_SIBUK = false; };
+  try {
+    var vt = VT_JALAN = document.startViewTransition(function(){ pasangTema(baru); });
+    vt.finished.then(function(){ VT_JALAN = null; selesai(); }, function(){ VT_JALAN = null; selesai(); });
+  } catch(e){ pasangTema(baru); selesai(); }
+}
 function transisi(fn){
   // Jangan menumpuk transisi: kalau masih ada yang berjalan, langsung ganti isi tanpa animasi.
   if(VT_OK && D && !VT_JALAN){
@@ -985,6 +1072,7 @@ function gambarNav(){
 function render(){
   if(!D) return;
   $('judul').textContent = JUDUL[VIEW];
+  if($('btnTema')) $('btnTema').hidden = VIEW !== 'ringkasan';
   $('subjudul').textContent = VIEW==='ringkasan' ? sapaan() : tglID(D.hariIni);
   $('lnkSheet').href = D.urlSheet;
   gambarNav();
