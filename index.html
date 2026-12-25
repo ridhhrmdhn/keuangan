@@ -1292,7 +1292,7 @@ function vAnggaran(){
   luar.forEach(function(k){ totR += k.realisasi; });
   var sisa = totA - totR, pakai = totA > 0 ? totR/totA : 0;
   var h = '<div class="dash">';
-  h += '<section class="hero st c5 span2" style="align-self:start">'+mn+'<div class="lbl">Total anggaran</div><div class="big">'+roll('angTot', totA)+'</div>'
+  h += '<section class="hero st c5 span2" style="align-self:start;height:auto">'+mn+'<div class="lbl">Total anggaran</div><div class="big">'+roll('angTot', totA)+'</div>'
      + '<div class="two"><div><div class="lbl"><span class="dot" style="background:#fdba74"></span> Terpakai</div><div class="v">'+roll('angPakai', totR)+'</div></div>'
      + '<div><div class="lbl"><span class="dot" style="background:#bbf7d0"></span> '+(sisa<0?'Lebih':'Sisa')+'</div><div class="v">'+roll('angSisa', Math.abs(sisa))+'</div></div></div>'
      + (totA > 0 ? '<div class="usage"><i style="width:'+Math.min(pakai*100,100).toFixed(1)+'%"></i></div><div class="usage-t">'+Math.round(pakai*100)+'% terpakai</div>' : '<div class="usage-t">Belum ada anggaran untuk '+esc(D.bulanLabel)+'. Ketuk kategori untuk mengisi.</div>')
