@@ -3,21 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f4f6f5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b1310" media="(prefers-color-scheme: dark)">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Keuangan">
-<meta name="robots" content="noindex, nofollow">
-<title>Keuangan Ridho</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
-<link rel="icon" type="image/png" sizes="192x192" href="logo-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#edf0e8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
 <style>
   :root{
     color-scheme: light;
@@ -281,18 +270,18 @@
   .desk{display:none}
 
   /* masuk berurutan (stagger) */
-  .anim .st{animation:rise .7s var(--spring) both;animation-delay:calc(var(--i,0) * 55ms)}
+  .anim .st{animation:rise .42s var(--soft) both;animation-delay:calc(var(--i,0) * 28ms)}
   @keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}}
 
   /* view transitions: shared element, morph & exit */
-  ::view-transition-group(*){animation-duration:.55s;animation-timing-function:var(--soft)}
-  ::view-transition-old(isi){animation:keluar .22s var(--soft) both}
+  ::view-transition-group(*){animation-duration:.32s;animation-timing-function:var(--soft)}
+  ::view-transition-old(isi){animation:keluar .14s var(--soft) both}
   ::view-transition-new(isi){animation:none}
-  ::view-transition-old(*):only-child{animation:keluar .22s var(--soft) both}
-  ::view-transition-new(*):only-child{animation:masuk .55s var(--spring) both}
+  ::view-transition-old(*):only-child{animation:keluar .14s var(--soft) both}
+  ::view-transition-new(*):only-child{animation:masuk .34s var(--soft) both}
   @keyframes masuk{from{opacity:0;transform:translateY(14px) scale(.96)}}
-  ::view-transition-old(judul){animation:keluar .2s var(--soft) both}
-  ::view-transition-new(judul){animation:masuk .5s var(--spring) both}
+  ::view-transition-old(judul){animation:keluar .14s var(--soft) both}
+  ::view-transition-new(judul){animation:masuk .32s var(--soft) both}
   @keyframes keluar{to{opacity:0;transform:translateY(-10px) scale(.985);filter:blur(4px)}}
   ::view-transition-group(navpill),::view-transition-group(seg-terbesar),::view-transition-group(seg-masuk),::view-transition-group(seg-top){animation-timing-function:var(--spring);animation-duration:.6s}
   main#isi{view-transition-name:isi}
@@ -394,6 +383,62 @@
     aside.side nav button.on{color:var(--brand-ink)}
   }
 
+  /* ===================== Tema sage & lime (versi 19) ===================== */
+  :root{
+    --bg:#edf0e8; --glass:#fbfcf8; --glass2:#f1f4ec; --glass3:#ffffff; --stroke:#e2e7dc; --edge:rgba(30,50,35,.06);
+    --ink:#1d2a21; --ink2:#5d6a60; --ink3:#939d94; --line:#e8ece3; --grid:#e6eae1; --axis:#c9d1c6; --hover:#eef2e9;
+    --brand:#2e4b3c; --brand2:#233b2e; --brand-ink:#2e4b3c; --brand-bg:rgba(46,75,60,.10);
+    --lime:#d4ec5c; --lime2:#c3dd45; --lime-ink:#22361d; --lime-soft:#e9f2c4; --lime-edge:#a9c13a;
+    --terra:#d8794c;
+    --hero1:#34523f; --hero2:#1c3026; --btn1:#2e4b3c; --btn2:#2e4b3c;
+    --masuk:#1e7a52; --keluar:#d8794c;
+    --info-ink:#2e4b3c; --info-bg:rgba(46,75,60,.09);
+    --shadow:0 1px 2px rgba(30,50,35,.04), 0 10px 24px -16px rgba(30,50,35,.22);
+    --tekan:0 1px 0 rgba(255,255,255,.7) inset, 0 2px 0 #d9dfd2, 0 8px 16px -12px rgba(30,50,35,.35);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101511; --glass:#18201a; --glass2:#1e2720; --glass3:#202a23; --stroke:#253028; --edge:rgba(0,0,0,.35);
+      --ink:#e9eee6; --ink2:#a6b1a7; --ink3:#748077; --line:#222c25; --grid:#222c25; --axis:#3a473e; --hover:#1d2620;
+      --brand:#9cc3a6; --brand2:#86b392; --brand-ink:#a9d1b3; --brand-bg:rgba(156,195,166,.14);
+      --lime:#c8e254; --lime2:#b5d03f; --lime-ink:#1b2a16; --lime-soft:rgba(200,226,84,.16); --lime-edge:#8ea52c;
+      --hero1:#2c4a38; --hero2:#16271d; --btn1:#9cc3a6; --btn2:#9cc3a6;
+      --masuk:#43a37c; --keluar:#d9824f; --info-ink:#a9d1b3; --info-bg:rgba(156,195,166,.12);
+      --shadow:0 10px 24px -16px rgba(0,0,0,.75);
+      --tekan:0 1px 0 rgba(255,255,255,.05) inset, 0 2px 0 #0b0f0c, 0 8px 16px -12px rgba(0,0,0,.8);
+    }
+  }
+  header.top h1,.card-h h2,.serif{font-family:"Fraunces","Plus Jakarta Sans",Georgia,serif;font-weight:600;letter-spacing:-.4px}
+  header.top h1{font-weight:600}
+  .card-h h2{font-size:16px;letter-spacing:-.2px}
+  .hero{background:linear-gradient(155deg,var(--hero1),var(--hero2))!important;box-shadow:0 18px 36px -20px rgba(18,36,26,.85)}
+  .hero:before{background:radial-gradient(closest-side,rgba(212,236,92,.16),transparent)}
+  .hero .usage i{background:linear-gradient(90deg,var(--lime2),var(--lime))}
+  .hero .mn button{background:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 10px -6px rgba(0,0,0,.5)}
+  /* tombol timbul */
+  .btn{background:linear-gradient(180deg,var(--lime),var(--lime2))!important;color:var(--lime-ink)!important;
+    box-shadow:0 1px 0 rgba(255,255,255,.6) inset, 0 3px 0 var(--lime-edge), 0 10px 18px -10px rgba(60,80,20,.6)!important;
+    transition:transform .12s ease, box-shadow .12s ease}
+  .btn:active{transform:translateY(2px)!important;box-shadow:0 1px 0 rgba(255,255,255,.5) inset, 0 1px 0 var(--lime-edge), 0 4px 10px -8px rgba(60,80,20,.6)!important}
+  .btn.ghost{background:var(--glass3)!important;color:var(--ink)!important;box-shadow:var(--tekan)!important;border:1px solid var(--stroke)}
+  .btn.ghost:active{transform:translateY(2px)!important;box-shadow:0 1px 0 var(--stroke)!important}
+  .btn.line{background:transparent!important;border:1.5px dashed var(--brand)!important;color:var(--brand-ink)!important;box-shadow:none!important}
+  .btn.danger{background:linear-gradient(180deg,#e15b4f,#c9443a)!important;color:#fff!important;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 3px 0 #9c2f27,0 10px 18px -10px rgba(150,40,30,.6)!important}
+  .btn.ghost.danger{background:var(--crit-bg)!important;color:var(--crit-ink)!important;box-shadow:none!important;border-color:transparent}
+  .btnkunci,header .ib,.ibtn{box-shadow:var(--tekan)}
+  .seg.top button .pill,.seg button .pill{background:var(--brand)!important;box-shadow:0 6px 14px -8px rgba(30,50,35,.6)}
+  .seg button.on{color:#fff!important}
+  @media (prefers-color-scheme: dark){ .seg button.on{color:#102016!important} nav button.on{color:#102016!important} aside.side nav button.on{color:#102016!important} }
+  nav button .pill{background:var(--brand)!important;box-shadow:0 6px 14px -8px rgba(30,50,35,.6)!important}
+  nav button.on{color:#fff}
+  @media (min-width:1024px){ aside.side nav button.on{color:#fff} }
+  .loading i{background:linear-gradient(90deg,var(--lime2),var(--brand))}
+  .toast{background:#22372b}
+  a{color:var(--brand-ink)}
+  .badge.b-blue{background:var(--brand-bg);color:var(--brand-ink)}
+  input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-bg)}
+  .angrow.on{background:var(--lime-soft)}
+
   /* posisi uang / rekening */
   .rek{display:flex;flex-direction:column;gap:10px}
   .rek-card{border-radius:18px;padding:16px}
@@ -444,8 +489,8 @@
   .titik i{width:14px;height:14px;border-radius:50%;border:2px solid var(--brand);transition:background .15s,transform .3s var(--spring)}
   .titik i.on{background:var(--brand);transform:scale(1.15)}
   .pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px 22px}
-  .pad button{width:76px;height:76px;border-radius:50%;border:0;background:var(--glass);box-shadow:var(--shadow);font-size:26px;font-weight:700;color:var(--ink);transition:transform .35s var(--spring),background .2s}
-  .pad button:active{transform:scale(.88);background:var(--brand-bg)}
+  .pad button{width:76px;height:76px;border-radius:50%;border:0;background:var(--glass);box-shadow:var(--tekan,var(--shadow));font-size:26px;font-weight:700;color:var(--ink);transition:transform .35s var(--spring),background .2s}
+  .pad button:active{transform:translateY(2px) scale(.94);background:var(--lime-soft,var(--brand-bg))}
   .pad button.kos{background:none;box-shadow:none}
   .pad button svg{width:28px;height:28px}
   .kunci .tautan{margin-top:22px;border:0;background:none;color:var(--brand-ink);font-weight:700;font-size:13.5px}
@@ -456,7 +501,7 @@
   .lembar .isi button.opsi:first-of-type{border-top:0}
   .lembar .isi h3{margin:4px 6px 10px;font-size:16px}
   @media (min-width:1024px){ .lembar{align-items:center} .lembar .isi{border-radius:24px} }
-  .btnkunci{border:0;background:var(--glass);box-shadow:var(--shadow);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+  .btnkunci{border:0;background:var(--glass);box-shadow:var(--tekan,var(--shadow));width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
   header.top .aksi{display:flex;gap:8px;align-items:center}
   @media (min-width:1024px){ .btnkunci{display:none} }
   .sambung{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:var(--bg)}
@@ -833,8 +878,16 @@ function sapaan(){ var h = new Date().getHours(); return h<11 ? 'Selamat pagi, R
 function pct(a, b){ return b > 0 ? Math.max(0, Math.min(a/b, 1)) * 100 : 0; }
 
 // ---------- transisi (shared element / morph / exit) ----------
+var VT_JALAN = null;
 function transisi(fn){
-  if(VT_OK && D){ try { document.startViewTransition(fn); return; } catch(e){} }
+  // Jangan menumpuk transisi: kalau masih ada yang berjalan, langsung ganti isi tanpa animasi.
+  if(VT_OK && D && !VT_JALAN){
+    try {
+      VT_JALAN = document.startViewTransition(fn);
+      VT_JALAN.finished.then(function(){ VT_JALAN = null; }, function(){ VT_JALAN = null; });
+      return;
+    } catch(e){ VT_JALAN = null; }
+  }
   fn();
 }
 
@@ -909,7 +962,8 @@ function muat(bulan, tahun, anim, segar){
     // jangan ganggu formulir yang sedang diisi
     if(!pertama && bulanSama && (VIEW === 'catat' || Object.keys(BUKA).length)){ D = res; return; }
     D = res; ANIM = pertama || (!!anim && !bulanSama);
-    if(pertama) render(); else transisi(render);
+    // data segar untuk bulan yang sama: ganti diam-diam tanpa transisi supaya tidak berkedip
+    if(pertama || bulanSama) render(); else transisi(render);
   });
 }
 function muatUlang(btn){ if(btn){ btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin'); } muat(0, 0, false, true); }
@@ -939,7 +993,7 @@ function render(){
   isi.classList.toggle('anim', ANIM && !REDUCED);
   clearTimeout(window.animT); if(ANIM) window.animT = setTimeout(function(){ isi.classList.remove('anim'); }, 1800);
   isi.innerHTML = VIEW==='ringkasan' ? vRingkasan() : VIEW==='rekening' ? vRekening() : VIEW==='anggaran' ? vAnggaran() : VIEW==='catat' ? vCatat() : VIEW==='cicilan' ? vCicilan() : vPiutang();
-  var i = 0; isi.querySelectorAll('.st').forEach(function(el){ el.style.setProperty('--i', Math.min(i++, 14)); });
+  var i = 0; isi.querySelectorAll('.st').forEach(function(el){ el.style.setProperty('--i', Math.min(i++, 8)); });
   gambarSemua();
   jalankanRoll();
   if(VIEW==='catat') pasangCatat();
@@ -1060,7 +1114,7 @@ function vRingkasan(){
   var hero = '<section class="hero st c5 span2"><div class="mn"><button onclick="geserBulan(-1)" aria-label="Bulan sebelumnya">‹</button><b>'+esc(D.bulanLabel)+'</b><button onclick="geserBulan(1)" aria-label="Bulan berikutnya">›</button></div>'
      + labelPeriode(R)
      + '<div class="lbl">Sisa uang</div><div class="big">'+roll('sisa', selisih)+'</div>'
-     + '<div class="two"><div><div class="lbl"><span class="dot" style="background:#93c5fd"></span> Masuk</div><div class="v">'+roll('masuk', R.pemasukan)+'</div></div>'
+     + '<div class="two"><div><div class="lbl"><span class="dot" style="background:var(--lime)"></span> Masuk</div><div class="v">'+roll('masuk', R.pemasukan)+'</div></div>'
      + '<div><div class="lbl"><span class="dot" style="background:#fdba74"></span> Keluar</div><div class="v">'+roll('keluar', R.pengeluaran)+'</div></div></div>'
      + (chips.length ? '<div class="chips">'+chips.map(function(c){ return '<span class="chip">'+c+'</span>'; }).join('')+'</div>' : '')
      + (R.pemasukan > 0 ? '<div class="usage"><i style="width:'+Math.min(pakai*100,100).toFixed(1)+'%"></i></div><div class="usage-t">'+Math.round(pakai*100)+'% terpakai</div>' : '')
