@@ -1474,7 +1474,10 @@ function infoMasuk(){
   var t = $('mTgl') && $('mTgl').value; if(!t) return;
   var p = t.split('-');
   var baris = /^avalist$/i.test(JENIS_MASUK) ? 'Avalist Tgl '+(+p[2]) : JENIS_MASUK;
-  $('mInfo').textContent = '→ '+baris+', '+BULAN[+p[1]-1]+' '+p[0];
+  var th = +p[0], bl = +p[1], geser = false;
+  (D.pemasukanBulanDepan||[]).forEach(function(a){ if(String(a[0]).toLowerCase()===String(JENIS_MASUK).toLowerCase() && +p[2] >= a[1]) geser = true; });
+  if(geser){ bl++; if(bl>12){ bl = 1; th++; } }
+  $('mInfo').textContent = '→ '+baris+', '+BULAN[bl-1]+' '+th+(geser ? ' (gaji akhir bulan dipakai bulan berikutnya)' : '');
 }
 function simpanKeluar(){
   var d = { nominal: angka($('kNom').value), ket: $('kKet').value.trim(), kategori: $('kKat').value, akun: $('kAkun').value, tgl: $('kTgl').value };
