@@ -399,6 +399,8 @@
   .rek-card{border-radius:18px;padding:16px}
   .rek-h{display:flex;align-items:center;gap:12px}
   .rek-ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;flex:none;letter-spacing:-.3px}
+  .rek-ic.img{background:#fff;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+  .rek-ic.img img{width:100%;height:100%;object-fit:cover;display:block}
   .rek-h .t{font-weight:800;font-size:15.5px} .rek-h .p{font-size:12px;color:var(--ink2);font-weight:600}
   .rek-v{font-size:24px;font-weight:800;letter-spacing:-.8px;margin:12px 0 2px}
   .rek-sub{font-size:12px;color:var(--ink3);font-weight:600}
@@ -1178,7 +1180,10 @@ function lihatPiutang(id){ transisi(function(){ VIEW = 'piutang'; BUKA = {}; ANI
 
 // ================= REKENING (posisi uang) =================
 var REK_WARNA = { BSI:['#00a39d','#fff'], JAGO:['#f2a900','#3a2a00'], BCA:['#1d5fbf','#fff'], INVEST:['#00a86b','#fff'] };
-function rekIkon(kode){ var w = REK_WARNA[kode] || ['#94a3b8','#fff']; var t = {BSI:'BSI',JAGO:'JGO',BCA:'BCA',INVEST:'INV'}[kode] || kode.slice(0,3);
+var REK_LOGO = { BSI:'bank-byond.png', JAGO:'bank-jago.png', BCA:'bank-mybca.png' };
+function rekIkon(kode){
+  if(REK_LOGO[kode]) return '<span class="rek-ic img"><img src="https://ridhhrmdhn.github.io/keuangan/'+REK_LOGO[kode]+'" alt="'+esc(kode)+'" loading="lazy"></span>';
+  var w = REK_WARNA[kode] || ['#94a3b8','#fff']; var t = {BSI:'BSI',JAGO:'JGO',BCA:'BCA',INVEST:'INV'}[kode] || kode.slice(0,3);
   return '<span class="rek-ic" style="background:'+w[0]+';color:'+w[1]+'">'+t+'</span>'; }
 function lamaWaktu(iso){ if(!iso) return ''; var d = (new Date(D.hariIni+'T12:00:00') - new Date(iso.slice(0,10)+'T12:00:00'))/86400000;
   return d<=0 ? 'hari ini' : d===1 ? 'kemarin' : Math.round(d)+' hari lalu'; }
