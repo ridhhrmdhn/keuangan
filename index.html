@@ -1068,7 +1068,7 @@ function vRingkasan(){
   function tile(key, label, val, warna, ikon){ return '<div class="tile glass"><div class="k"><span class="ic" style="background:'+warna+'22;color:'+warna+'">'+ikon+'</span>'+label+'</div><div class="v">'+roll(key, val)+'</div></div>'; }
   var tiles = '<div class="tiles st c7 desk">'
     + tile('rata', 'Rata-rata / hari', rata, '#f47230', '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8"/></svg>')
-    + tile('tagihan', 'Tagihan cicilan', tagihan, '#6a4ce2', '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>')
+    + tile('tagihan', 'Cicilan sebelum gajian', tagihan, '#6a4ce2', '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>')
     + tile('piu', 'Masih di piutang', pBeredar, '#257de0', '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c1-3.5 3.3-5.5 6-5.5s5 2 6 5.5"/></svg>')
     + tile('sisaAng', 'Sisa anggaran', sisaAng, sisaAng < 0 ? '#dc3c3d' : '#0aac23', '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>')
     + '</div>';
@@ -1204,12 +1204,13 @@ function saranRekening(){
   if(!S) return out;
   var bsi = saldoAkun('BSI'), jago = saldoAkun('JAGO');
   if(bsi && bsi.perkiraan > 50000) out.push(['', 'Ada <b>'+rp(bsi.perkiraan)+'</b> di BSI yang belum dibagi.', '<button class="btn sm" onclick="bagiSekarang('+Math.round(bsi.perkiraan)+')">Bagi</button>']);
-  var perlu = S.cicilanPerlu || 0;
+  var perlu = S.cicilanPerlu || 0, gaji = S.batasGaji ? tglPendek(S.batasGaji) : 'gajian';
   if(jago && jago.perkiraan != null && perlu > 0){
     var kurang = perlu - jago.perkiraan;
-    if(kurang > 0) out.push(['warn', 'Saldo Jago kurang <b>'+rp(kurang)+'</b> untuk cicilan yang belum dibayar ('+rp(perlu)+').', '']);
-    else out.push(['', 'Saldo Jago cukup untuk cicilan yang belum dibayar ('+rp(perlu)+'). Sisa sesudahnya <b>'+rp(-kurang)+'</b>.', '']);
+    if(kurang > 0) out.push(['warn', 'Saldo Jago kurang <b>'+rp(kurang)+'</b> untuk cicilan yang jatuh tempo sebelum gajian '+gaji+' ('+rp(perlu)+').', '']);
+    else out.push(['', 'Saldo Jago cukup untuk cicilan sebelum gajian '+gaji+' ('+rp(perlu)+'). Sisa sesudahnya <b>'+rp(-kurang)+'</b>.', '']);
   }
+  if(S.cicilanSetelahGaji > 0) out.push(['', '<b>'+rp(S.cicilanSetelahGaji)+'</b> cicilan jatuh tempo setelah gajian '+gaji+', dibayar dari gaji itu.', '']);
   var telat = (S.rincianCicilan || []).filter(function(c){ return c.keadaan==='telat'; });
   if(telat.length) out.push(['warn', 'Sudah lewat jatuh tempo: '+telat.map(function(c){ return '<b>'+esc(c.barang)+'</b> ('+tglPendek(c.jatuhTempo)+')'; }).join(', ')+'.', '']);
   var tua = S.akun.filter(function(a){ return a.waktu && (new Date(D.hariIni) - new Date(a.waktu.slice(0,10)))/86400000 > 7; });
@@ -1239,19 +1240,28 @@ function kartuRekening(a){
   return h + '</article>';
 }
 function kartuWajib(S, jago){
-  var r = S.rincianCicilan || [];
-  if(!r.length) return '<div class="muted small">Semua cicilan sampai bulan ini sudah dibayar 🎉</div>';
-  var h = '';
-  r.forEach(function(c){
-    var bd = c.keadaan==='telat' ? '<span class="badge b-red">Telat '+(-selisihHari(c.jatuhTempo))+' hr</span>' : '<span class="badge b-orange">'+tglPendek(c.jatuhTempo)+'</span>';
-    h += '<div class="li">'+ikon(c.barang, 'av ico', 'kartu')+'<div class="mid"><div class="ttl">'+esc(c.barang)+'</div><div class="meta">'+(c.tunggakan ? 'termasuk tunggakan '+rp(c.tunggakan) : 'jatuh tempo '+tglPendek(c.jatuhTempo))+'</div></div>'
-       + '<div class="end"><div class="amt num">'+rp(c.n)+'</div><div style="margin-top:4px">'+bd+'</div></div>'
+  var r = S.rincianCicilan || [], gaji = S.batasGaji ? tglPendek(S.batasGaji) : 'gajian';
+  if(!r.length) return '<div class="muted small">Tidak ada cicilan yang perlu dibayar sampai gajian berikutnya 🎉</div>';
+  var h = '', baris = function(c, n, bd, meta){
+    return '<div class="li">'+ikon(c.barang, 'av ico', 'kartu')+'<div class="mid"><div class="ttl">'+esc(c.barang)+'</div><div class="meta">'+meta+'</div></div>'
+       + '<div class="end"><div class="amt num">'+rp(n)+'</div><div style="margin-top:4px">'+bd+'</div></div>'
        + '<button class="btn sm ghost" onclick="bukaBayarCicilan('+c.baris+')">Bayar</button></div>';
+  };
+  var skr = r.filter(function(c){ return c.n > 0; }), nanti = r.filter(function(c){ return c.setelah > 0; });
+  h += '<div class="lbl" style="margin:0 0 2px;font-weight:700">Sebelum gajian '+gaji+' · '+rp(S.cicilanPerlu||0)+'</div>';
+  if(!skr.length) h += '<div class="muted small" style="padding:6px 0">Tidak ada.</div>';
+  skr.forEach(function(c){
+    var bd = c.keadaan==='telat' ? '<span class="badge b-red">Telat '+(-selisihHari(c.jatuhTempo))+' hr</span>' : '<span class="badge b-orange">'+tglPendek(c.jatuhTempo)+'</span>';
+    h += baris(c, c.n, bd, c.tunggakan ? 'termasuk tunggakan '+rp(c.tunggakan) : 'jatuh tempo '+tglPendek(c.jatuhTempo));
   });
+  if(nanti.length){
+    h += '<div class="lbl" style="margin:12px 0 2px;font-weight:700">Dibayar dari gaji '+gaji+' · '+rp(S.cicilanSetelahGaji||0)+'</div>';
+    nanti.forEach(function(c){ h += baris(c, c.setelah, '<span class="badge">setelah gajian</span>', 'jatuh tempo '+tglPendek(c.tempoSetelah || c.jatuhTempo)); });
+  }
   if(jago && jago.perkiraan != null){
     var sisa = jago.perkiraan - (S.cicilanPerlu||0);
     h += '<div class="rek-rinci"><div class="brow"><span>Saldo Jago (perkiraan)</span><b class="num">'+rp(jago.perkiraan)+'</b></div>'
-       + '<div class="brow"><span>'+(sisa<0 ? 'Kurang' : 'Sisa setelah bayar')+'</span><b class="num" style="color:'+(sisa<0?'var(--crit-ink)':'var(--good-ink)')+'">'+rp(Math.abs(sisa))+'</b></div>'
+       + '<div class="brow"><span>'+(sisa<0 ? 'Kurang (sebelum gajian)' : 'Sisa setelah bayar')+'</span><b class="num" style="color:'+(sisa<0?'var(--crit-ink)':'var(--good-ink)')+'">'+rp(Math.abs(sisa))+'</b></div>'
        + '<div class="brow"><span>Jatah kebutuhan rutin / bulan</span><b class="num">'+rp(S.rutin||0)+'</b></div></div>';
   }
   return h;
@@ -1272,7 +1282,7 @@ function vRekening(){
      + '<div class="rek">'+kartuRekening(A.JAGO)+kartuRekening(A.BCA)+'</div></div>';
   var kj = S.kantongJago, kb = S.keBcaBulanIni;
   h += '<div class="rek-grid" style="margin-top:12px">'
-     + kartu(kartuWajib(S, A.JAGO), 'full wajib', 'Cicilan belum dibayar', rp(S.cicilanPerlu||0))
+     + kartu(kartuWajib(S, A.JAGO), 'full wajib', 'Cicilan belum dibayar', rp((S.cicilanPerlu||0)+(S.cicilanSetelahGaji||0)))
      + kartu('<div class="brow"><span>Cicilan</span><b class="num">'+rp(kj.cicilan)+'</b></div><div class="brow"><span>Kebutuhan rutin</span><b class="num">'+rp(kj.rutin)+'</b></div><div class="brow"><span>Cadangan</span><b class="num">'+rp(kj.cadangan)+'</b></div><div class="hint">Dari catatan Bagi uang bulan ini, bukan saldo kantong di aplikasi Jago.</div>', '', 'Kantong Jago', 'dibagi bulan ini')
      + kartu('<div class="brow"><span>Investasi</span><b class="num">'+rp(kb.investasi)+'</b></div><div class="brow"><span>Keinginan (kartu debit)</span><b class="num">'+rp(kb.keinginan)+'</b></div>', '', 'Ke BCA', 'bulan ini')
      + '</div>';
@@ -1522,7 +1532,7 @@ function vCicilan(){
   aktif.forEach(function(c){ sisa += c.sisa; }); tagihan = tagihanCicilanBulanIni();
   var h = '<div class="dash">'
     + '<div class="tiles st c12 span2"><div class="tile glass"><div class="k">Sisa hutang</div><div class="v">'+roll('cSisa', sisa)+'</div><div class="bar"><i style="width:'+pct(terbayar, total).toFixed(1)+'%"></i></div><div class="tiny muted" style="margin-top:4px">'+Math.round(pct(terbayar, total))+'% lunas</div></div>'
-    + '<div class="tile glass"><div class="k">Belum dibayar bulan ini</div><div class="v">'+roll('cTagih', tagihan)+'</div></div></div>';
+    + '<div class="tile glass"><div class="k">Perlu dibayar sebelum gajian</div><div class="v">'+roll('cTagih', tagihan)+'</div></div></div>';
   if(aktif.length){
     var j = jadwal();
     var cfg = { id:'cJadwal', kolomLabel:'Bulan', labels: j.bulan.map(function(b){ return BLN[+b.slice(5,7)-1] + (b.slice(5,7)==='01' ? "'"+b.slice(2,4) : ''); }),
