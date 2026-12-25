@@ -1180,7 +1180,7 @@ function lihatPiutang(id){ transisi(function(){ VIEW = 'piutang'; BUKA = {}; ANI
 
 // ================= REKENING (posisi uang) =================
 var REK_WARNA = { BSI:['#00a39d','#fff'], JAGO:['#f2a900','#3a2a00'], BCA:['#1d5fbf','#fff'], INVEST:['#00a86b','#fff'] };
-var REK_LOGO = { BSI:'bank-byond.png', JAGO:'bank-jago.png', BCA:'bank-mybca.png' };
+var REK_LOGO = { BSI:'bank-byond.png', JAGO:'bank-jago.png', BCA:'bank-mybca.png', INVEST:'bank-bibit.png' };
 function rekIkon(kode){
   if(REK_LOGO[kode]) return '<span class="rek-ic img"><img src="https://ridhhrmdhn.github.io/keuangan/'+REK_LOGO[kode]+'" alt="'+esc(kode)+'" loading="lazy"></span>';
   var w = REK_WARNA[kode] || ['#94a3b8','#fff']; var t = {BSI:'BSI',JAGO:'JGO',BCA:'BCA',INVEST:'INV'}[kode] || kode.slice(0,3);
