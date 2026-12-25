@@ -594,13 +594,36 @@ function panggil(fn, args, sukses){
     .withFailureHandler(function(e){ loading(false); toast((e && e.message) || String(e), true); });
   r[fn].apply(r, args || []);
 }
-function muat(bulan, tahun, anim){
-  panggil('webMuat', [bulan||(D&&D.bulan)||0, tahun||(D&&D.tahun)||0], function(res){
-    var pertama = !D; D = res; ANIM = pertama || !!anim;
+// Data terakhir disimpan di perangkat supaya aplikasi langsung tampil, lalu diperbarui di belakang.
+var CACHE_KUNCI = 'keuangan_data_v1';
+function bacaCache(){ try{ return JSON.parse(localStorage.getItem(CACHE_KUNCI) || '{}') || {}; }catch(e){ return {}; } }
+function simpanCache(res){
+  try{
+    var c = bacaCache(), k = res.tahun + '-' + res.bulan;
+    delete c[k]; c[k] = res; if(res.bulan === +res.hariIni.slice(5,7) && res.tahun === +res.hariIni.slice(0,4)) c.kini = k;
+    var ks = Object.keys(c).filter(function(x){ return x !== 'kini' && x !== c.kini && x !== k; });
+    while(ks.length > 2) delete c[ks.shift()];
+    localStorage.setItem(CACHE_KUNCI, JSON.stringify(c));
+  }catch(e){}
+}
+function muat(bulan, tahun, anim, segar){
+  var b = bulan || (D && D.bulan) || 0, t = tahun || (D && D.tahun) || 0;
+  var c = bacaCache(), k = (b && t) ? t + '-' + b : c.kini, dulu = k && c[k];
+  if(dulu && (!D || (D.tahun + '-' + D.bulan) !== k)){
+    var awal = !D; D = dulu; ANIM = awal || !!anim;
+    if(awal) render(); else transisi(render);
+  }
+  panggil('webMuat', [b, t, !!segar], function(res){
+    simpanCache(res);
+    if(D && JSON.stringify(D) === JSON.stringify(res)) return;
+    var pertama = !D, bulanSama = D && D.bulan === res.bulan && D.tahun === res.tahun;
+    // jangan ganggu formulir yang sedang diisi
+    if(!pertama && bulanSama && (VIEW === 'catat' || Object.keys(BUKA).length)){ D = res; return; }
+    D = res; ANIM = pertama || (!!anim && !bulanSama);
     if(pertama) render(); else transisi(render);
   });
 }
-function muatUlang(btn){ if(btn){ btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin'); } muat(); }
+function muatUlang(btn){ if(btn){ btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin'); } muat(0, 0, false, true); }
 function aksi(fn, args){ panggil(fn, args, function(msg){ BUKA = {}; toast(msg, false, true); muat(); }); }
 function urungkan(){ tutupToast(); panggil('webUrungkan', [], function(msg){ toast(msg); muat(); }); }
 function ke(v){ if(v===VIEW && !Object.keys(BUKA).length) return; transisi(function(){ VIEW = v; BUKA = {}; ANIM = true; render(); window.scrollTo(0,0); }); }
