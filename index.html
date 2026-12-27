@@ -1551,7 +1551,7 @@ function vCatat(){
   } else {
     if(!JENIS_MASUK) JENIS_MASUK = D.sumber[0] || 'Gaji Bulanan';
     h += '<section class="card glass st"><label style="margin-top:2px">Sumber</label>'
-      + segmen('masuk', D.sumber.map(function(s){ return [s, s.replace(' Bulanan','').replace(' Fee','').replace('Bagi Hasil ','')]; }), JENIS_MASUK, 'jenisMasuk', '')
+      + segmen('masuk', D.sumber.map(function(s){ return [s, s.replace(' Bulanan','').replace(' Fee','').replace('Bagi Hasil ','').replace(/^Pemasukan lainnya$/i,'Lainnya')]; }), JENIS_MASUK, 'jenisMasuk', '')
       + '<label for="mNom">Nominal</label><div class="amount"><span>Rp</span><input id="mNom" type="text" inputmode="numeric" placeholder="0" oninput="formatInput(this)"></div>'
       + '<div class="g2"><div><label for="mTgl">Tanggal</label><input id="mTgl" type="date" value="'+D.hariIni+'" min="'+D.tahunMin+'-01-01" max="'+D.tahunMaks+'-12-31" oninput="infoMasuk()"></div>'
       + '<div><label for="mCat">Catatan</label><input id="mCat" type="text" placeholder="opsional" autocomplete="off"></div></div>'
